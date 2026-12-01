@@ -1,0 +1,3 @@
+/build-*/
+/.mpy_ld_cache-*
+/msgpackc.mpy
