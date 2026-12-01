@@ -75,7 +75,8 @@ assert m.loads(memoryview(b"prefix\x01\x02")[6:]) == 1
 assert m.loads(bytearray(b"\xc3")) is True
 raises(TypeError, m.loads, "x")
 raises(TypeError, m.dumps, 1, 2)
-raises(TypeError, m.loads, b"\xc0", unknown=True)
+assert m.loads(b"\xc0", unknown=True) is None
+assert m.dumps(None, unknown=True) == b"\xc0"
 raises(m.PackException, m.dumps, {1, 2})
 raises(m.UnsupportedTypeException, m.loads, b"\xd4\x01x")
 raises(m.UnpackException, m.loads, b"\xc1")
@@ -86,7 +87,8 @@ for data in ("8201000100", "820100c300", "82910100910100"):
 for data in ("818000", "81918000"):
     raises(m.UnhashableKeyException, m.loads, unhexlify(data))
 
-for payload in ("ff", "c080", "e08080", "eda080", "efbfbf80", "f0808080", "f4908080", "e282"):
+# Match the stock runtime's UTF-8 structural checks.
+for payload in ("ff", "80", "c241", "e24182", "efbfbf80", "f8908080", "e282"):
     raw = unhexlify(payload)
     encoded = bytes([0xa0 | len(raw)]) + raw
     raises(m.InvalidStringException, m.loads, encoded)
